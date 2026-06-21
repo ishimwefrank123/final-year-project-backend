@@ -63,6 +63,22 @@ class SellMilkView(APIView):
                 tank.current_level -= quantity
                 tank.save()
                 
+                # Deduct from Inventory (Batches) FIFO
+                from .models import Inventory
+                remaining = quantity
+                batches = Inventory.objects.filter(milk_quantity__gt=0).order_by('updated_at')
+                for batch in batches:
+                    if remaining <= 0:
+                        break
+                    if batch.milk_quantity >= remaining:
+                        batch.milk_quantity -= remaining
+                        batch.save()
+                        remaining = 0
+                    else:
+                        remaining -= batch.milk_quantity
+                        batch.milk_quantity = 0
+                        batch.save()
+                
                 if tank.fill_percentage < 20:
                     sellers = User.objects.filter(role='SELLER')
                     for seller in sellers:

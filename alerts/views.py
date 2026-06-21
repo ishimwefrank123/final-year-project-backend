@@ -11,3 +11,12 @@ class AlertListCreateView(generics.ListCreateAPIView):
     queryset = Alert.objects.all().order_by('-created_at')
     serializer_class = AlertSerializer
     permission_classes = [IsAuthenticated]
+
+class AlertDetailView(generics.RetrieveDestroyAPIView):
+    """
+    GET    /api/alerts/<id>/
+    DELETE /api/alerts/<id>/
+    """
+    queryset = Alert.objects.all()
+    serializer_class = AlertSerializer
+    permission_classes = [IsAuthenticated]
